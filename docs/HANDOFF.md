@@ -1,41 +1,43 @@
 # my-poslaju-size 接手紀錄
 
-## 施工前查核與適用條件
+## 基本資訊與發布狀態
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+- **版本標記**：`v001 · Beta`（`version.js`：`RELEASE = 'v001'`）
+- **地區與分類**：**`(A)` 類硬法規地區限定 App**，`data-region="MY"`（Malaysia）
+- **語系**：Beta 期雙語 `[ms, en]`（不支援之首選語系依 `languages.md` 強制回退 `en`）；`#language` 收折於「？」頂端（R127）。
+- **目前狀態**：**本機完成並通過全套硬防線與獨立唯讀「評審團 2.1」實機複驗，已完成本機 `git commit`，待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 `directory-queue`**。
 
-## 預覽編號
+## 驗收成績與實測紀錄
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+- **獨立唯讀評審團 2.1**：**93 / 100**（第二輪複驗 PASS，零 P0 / 零 P1；複驗後另順手落地 3 項 P2 微調：桌機限高＋頂距微縮、超重 30 kg 封頂標註、複製摘要在地化＋燃油列＋分頁 `aria-label`）。
+- **硬防線**：
+  - `node --test tools/verify.mjs`：21/21 全綠
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs my-poslaju-size --strict`：0 error(s), 0 warn(s)
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs my-poslaju-size`：8/8 gates 全綠
+- **合規底線**：R105/R161（`@media screen` & `@media print` `[hidden]`）、R110/R185（`#moreApps` 僅置「？」底部）、R127（手機頂列 44px 單行＋`#language` 入「？」頂端）、R053（`#share` 入「？」頂端）、R130/R196（`LAW_META`、`Date.UTC()` `reviewDue` 跨年度黃條、結果區與「？」雙錨點免責三要素）、R170（`minmax(0,1fr)`＋`size="1"`）。
 
-## 歷史版本
+## 公開清單 18 語系一句話簡介草稿（R040）
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+- `en`: Calculate Malaysia Pos Laju volumetric weight (L×W×H÷5000), size limits, and Zone 1–5 rates across Peninsular, Sabah, and Sarawak offline.
+- `zh-TW`: 馬來西亞 Pos Laju 包裹材積重（L×W×H÷5000）、尺寸上限與西馬／沙巴／砂拉越五區運費（含 6% SST）離線試算。
+- `zh-CN`: 马来西亚 Pos Laju 包裹体积重（L×W×H÷5000）、尺寸上限与西马／沙巴／砂拉越五区运费（含 6% SST）离线计算。
+- `ja`: マレーシア Pos Laju の容積重量（L×W×H÷5000）・サイズ上限・半島／サバ／サラワク5区分料金をオフライン試算。
+- `ko`: 말레이시아 Pos Laju 부피무게(L×W×H÷5000), 크기 제한 및 반도·사바·사라왁 5개 구역 요금을 오프라인 계산합니다.
+- `es`: Calcula en línea cero el peso volumétrico Pos Laju de Malasia (L×A×H÷5000), límites y tarifas por zonas 1–5.
+- `pt`: Calcule offline o peso volumétrico Pos Laju da Malásia (C×L×A÷5000), limites e tarifas das zonas 1–5.
+- `fr`: Calculez hors ligne le poids volumétrique Pos Laju (Malaisie, L×l×H÷5000), les limites et tarifs zones 1–5.
+- `de`: Berechnet offline das Pos-Laju-Volumengewicht (Malaysia, L×B×H÷5000), Maßlimits und Zonentarife 1–5.
+- `it`: Calcola offline peso volumetrico Pos Laju (Malesia, L×P×A÷5000), limiti e tariffe zone 1–5.
+- `ru`: Офлайн-расчёт объёмного веса Pos Laju (Малайзия, Д×Ш×В÷5000), лимитов и тарифов по зонам 1–5.
+- `tr`: Malezya Pos Laju hacimsel ağırlık (U×G×Y÷5000), boyut sınırları ve 1–5 bölge ücretlerini çevrimdışı hesaplayın.
+- `ar`: احسب دون إنترنت الوزن الحجمي لـ Pos Laju ماليزيا (الطول×العرض×الارتفاع÷5000) والحدود وتعرفة المناطق 1–5.
+- `hi`: मलेशिया Pos Laju का वॉल्यूमेट्रिक वज़न (L×W×H÷5000), आकार सीमा और ज़ोन 1–5 शुल्क ऑफ़लाइन गणना करें।
+- `bn`: মালয়েশিয়া Pos Laju-এর ভলিউমেট্রিক ওজন (L×W×H÷5000), মাপের সীমা ও জোন ১–৫ ভাড়া অফলাইনে হিসাব করুন।
+- `id`: Hitung berat volumetrik Pos Laju Malaysia (P×L×T÷5000), batas ukuran, dan tarif Zona 1–5 secara luring.
+- `vi`: Tính ngoại tuyến trọng lượng quy đổi Pos Laju Malaysia (D×R×C÷5000), giới hạn kích thước và cước vùng 1–5.
+- `th`: คำนวณน้ำหนักปริมาตร Pos Laju มาเลเซีย (กว้าง×ยาว×สูง÷5000) ขีดจำกัดขนาด และค่าส่งโซน 1–5 แบบออฟไลน์
 
-## 正式站瀏覽統計
+## 待辦與後續
 
-- 使用 taione 的 GoatCounter，限定正式站 /my-poslaju-size/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 my-poslaju-size 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+- 由 GH 發布員統一執行 `gh repo create`、推送 `main`、啟用 GitHub Pages，並投遞 `directory-queue`。
+- 未來摘除 `Beta` 轉正式版前，依 `languages.md` 補齊 18 語 UI 與 `PERSONA-QA.md` 黑盒驗收；並於 `2027-03-31`（`LAW_META.reviewDue`）前複核 Pos Malaysia 最新費率與東馬燃油附加費公告。

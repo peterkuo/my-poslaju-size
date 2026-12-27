@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="MY">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="my-poslaju-size — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Calculate Malaysia Pos Laju parcel volumetric weight (L×W×H÷5000), chargeable weight, size limits, and domestic postage across Peninsular, Sabah, and Sarawak zones offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="my-poslaju-size">
-  <meta property="og:description" content="my-poslaju-size — a simple offline counter for phones, tablets and desktops.">
-  <title>my-poslaju-size</title>
+  <meta property="og:title" content="Pos Laju Size &amp; Vol Calc">
+  <meta property="og:description" content="Malaysia Pos Laju volumetric weight (L×W×H/5000) &amp; domestic zone rate estimator for Peninsular, Sabah, and Sarawak. 100% offline.">
+  <title>Pos Laju Size &amp; Vol Calc</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,22 +25,253 @@
   <!-- /web:head -->
 </head>
 <body>
+  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+    <p data-text="fatalMessage">Something went wrong reading saved data. Your calculation stays local.</p>
+    <button id="fatalRecoverBtn" type="button" data-text="fatalRecover">Reset settings &amp; reload</button>
+  </div>
+
   <main>
-    <header>
-      <strong dir="ltr">my-poslaju-size</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="app-header">
+      <div class="brand">
+        <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2.5L20 7v10l-8 4.5L4 17V7l8-4.5z"/>
+          <path d="M4 7l8 4.5L20 7"/>
+          <path d="M12 11.5v10"/>
+          <path d="M8 4.8l8 4.5"/>
+        </svg>
+        <strong data-text="appTitle">Pos Laju Size &amp; Vol Calc</strong>
+        <span class="region-pill" dir="ltr" data-text="regionBadge">MY</span>
+        <small class="meta-ver" dir="ltr"><span id="version"></span> <span data-text="betaTag">· Beta</span> <span class="byline">by TaiOne</span></small>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Tariff Guide" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="review-banner" role="status" hidden>
+      <svg class="warn-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3L2 20h20L12 3z"/>
+        <path d="M12 10v4"/>
+        <circle cx="12" cy="17" r="0.8"/>
+      </svg>
+      <span id="lawReviewText"></span>
+    </div>
+
+    <nav id="viewTabs" class="tabs" role="tablist" aria-label="Views">
+      <button id="tabCalc" type="button" role="tab" aria-selected="true" aria-controls="panelCalc" data-text="tabCalc">Calculator</button>
+      <button id="tabRates" type="button" role="tab" aria-selected="false" aria-controls="panelRates" data-text="tabRates">Breakdown &amp; Zones</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelCalc" class="panel is-active" aria-labelledby="tabCalc">
+        <!-- Mobile compact live result bar (mirrors right column hero on small screens) -->
+        <div class="card mobile-hero" aria-live="polite">
+          <div class="mobile-hero-top">
+            <div>
+              <span class="mini-label" data-text="chargeableLabel">Billed weight</span>
+              <strong id="mBilledVal" class="m-metric tabular" dir="ltr">2.00 kg</strong>
+            </div>
+            <div class="m-right">
+              <span class="mini-label" data-text="estPostageLabel">Est. Pos Laju rate</span>
+              <strong id="mPriceVal" class="m-price tabular" dir="ltr">RM 33.13</strong>
+            </div>
+          </div>
+          <div class="mobile-hero-sub">
+            <span id="mZonePill" class="zone-pill">Zone 5</span>
+            <span id="mGovernsText" class="governs-tag">Volumetric governs</span>
+          </div>
+        </div>
+
+        <div class="card input-card">
+          <div class="sec-head">
+            <h1 class="card-title" data-text="routeTitle">Origin &amp; Destination Zone</h1>
+            <span id="zonePill" class="zone-pill">Zone 5</span>
+          </div>
+
+          <div class="route-grid">
+            <label class="field">
+              <span data-text="originLabel">From</span>
+              <select id="originSelect">
+                <option value="peninsular" data-text="regionPeninsular">Peninsular MY</option>
+                <option value="sabah" data-text="regionSabah">Sabah</option>
+                <option value="sarawak" data-text="regionSarawak">Sarawak</option>
+              </select>
+            </label>
+            <div class="route-arrow" aria-hidden="true">→</div>
+            <label class="field">
+              <span data-text="destLabel">To</span>
+              <select id="destSelect">
+                <option value="peninsular" data-text="regionPeninsular">Peninsular MY</option>
+                <option value="sabah" data-text="regionSabah">Sabah</option>
+                <option value="sarawak" data-text="regionSarawak">Sarawak</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="route-meta">
+            <span id="zoneDesc" class="muted-note">Zone 5 · Peninsular ⇄ Sabah</span>
+            <label id="sameTownWrap" class="check-row" hidden>
+              <input id="sameTownCheck" type="checkbox">
+              <span data-text="sameTownLabel">Same town / local metro (Zone 1)</span>
+            </label>
+          </div>
+
+          <hr class="sep">
+
+          <div class="sec-head">
+            <h2 class="card-title" data-text="dimsTitle">Parcel Size &amp; Actual Weight</h2>
+            <span class="formula-tag tabular" dir="ltr">L×W×H ÷ 5000</span>
+          </div>
+
+          <div class="dims-grid">
+            <label class="field">
+              <span data-text="lengthLabel">Length (cm)</span>
+              <input id="lengthInput" type="number" inputmode="decimal" min="0" max="300" step="0.5" size="1" value="30" dir="ltr">
+            </label>
+            <label class="field">
+              <span data-text="widthLabel">Width (cm)</span>
+              <input id="widthInput" type="number" inputmode="decimal" min="0" max="300" step="0.5" size="1" value="22" dir="ltr">
+            </label>
+            <label class="field">
+              <span data-text="heightLabel">Height (cm)</span>
+              <input id="heightInput" type="number" inputmode="decimal" min="0" max="300" step="0.5" size="1" value="15" dir="ltr">
+            </label>
+            <label class="field">
+              <span data-text="weightLabel">Actual Weight (kg)</span>
+              <input id="weightInput" type="number" inputmode="decimal" min="0" max="100" step="0.05" size="1" value="1.2" dir="ltr">
+            </label>
+          </div>
+
+          <div class="presets-wrap">
+            <span class="mini-label" data-text="presetsLabel">Quick presets</span>
+            <div class="preset-row" role="group">
+              <button type="button" class="preset-btn" data-preset="shoe" data-text="presetShoe">Shoe box</button>
+              <button type="button" class="preset-btn" data-preset="boxS" data-text="presetBoxS">Prepaid Box S</button>
+              <button type="button" class="preset-btn" data-preset="flyer" data-text="presetFlyer">Flyer L</button>
+              <button type="button" class="preset-btn" id="sampleBtn" data-text="loadSample">Load sample</button>
+            </div>
+          </div>
+
+          <details id="fuelDetails" class="fuel-details">
+            <summary data-text="fuelToggleTitle">2026 East MY Air Fuel Surcharge (Zone 4 &amp; 5)</summary>
+            <div class="fuel-body">
+              <p class="muted-note" data-text="fuelHint"></p>
+              <div class="fuel-controls">
+                <label class="field-inline">
+                  <span data-text="fuelLabel">Fuel surcharge %</span>
+                  <input id="fuelInput" type="number" inputmode="numeric" min="0" max="30" step="1" size="1" value="0" dir="ltr">
+                </label>
+                <div class="fuel-pills" role="group">
+                  <button type="button" class="fuel-chip" data-fuel="0">0%</button>
+                  <button type="button" class="fuel-chip" data-fuel="10">10%</button>
+                  <button type="button" class="fuel-chip" data-fuel="15">15%</button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-primary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span data-text="copySummary">Copy summary</span>
+            </button>
+            <button id="printBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 9V3h12v6"/>
+                <rect x="4" y="9" width="16" height="8" rx="2"/>
+                <path d="M6 14h12v7H6z"/>
+              </svg>
+              <span data-text="printSlip">Print A4</span>
+            </button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+          </div>
+        </div>
+        <p id="disclaimerCalc" class="disclaimer mobile-only" data-text="disclaimerShort"></p>
+      </section>
+
+      <section id="panelRates" class="panel right-col" aria-labelledby="tabRates">
+        <div class="card hero-card" aria-live="polite">
+          <div class="sec-head">
+            <h2 class="card-title" data-text="heroTitle">Chargeable &amp; Est. Postage</h2>
+            <span id="governsBadge" class="governs-badge">Volumetric governs</span>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric-box">
+              <span class="mini-label" data-text="chargeableLabel">Billed weight</span>
+              <output id="heroBilled" class="hero-num tabular" dir="ltr">2.00 kg</output>
+              <small id="heroRawChargeable" class="muted-note tabular" dir="ltr">1.980 kg raw</small>
+            </div>
+            <div class="metric-box metric-box-accent">
+              <span class="mini-label" data-text="estPostageLabel">Est. Pos Laju rate</span>
+              <output id="heroPrice" class="hero-price tabular" dir="ltr">RM 33.13</output>
+              <small id="heroRouteSub" class="muted-note">Zone 5 · Peninsular ⇄ Sabah</small>
+            </div>
+          </div>
+
+          <div class="compare-bars">
+            <div class="bar-row">
+              <div class="bar-label-row">
+                <span data-text="actualBarLabel">Actual</span>
+                <strong id="actualBarVal" class="tabular" dir="ltr">1.20 kg</strong>
+              </div>
+              <div class="bar-track" aria-hidden="true"><div id="actualBarFill" class="bar-fill bar-actual"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label-row">
+                <span data-text="volBarLabel">Volumetric (÷5000)</span>
+                <strong id="volBarVal" class="tabular" dir="ltr">1.98 kg</strong>
+              </div>
+              <div class="bar-track" aria-hidden="true"><div id="volBarFill" class="bar-fill bar-vol"></div></div>
+            </div>
+            <p id="altDivisorNote" class="muted-note tabular"></p>
+          </div>
+
+          <div class="limit-pills" id="limitPills">
+            <span id="pillSide" class="limit-pill is-ok"></span>
+            <span id="pillSum" class="limit-pill is-ok"></span>
+            <span id="pillWeight" class="limit-pill is-ok"></span>
+          </div>
+
+          <div id="prepaidBox" class="prepaid-box"></div>
+        </div>
+
+        <div class="card breakdown-card">
+          <div class="sec-head">
+            <h2 class="card-title" data-text="breakdownTitle">Rate Breakdown (Integer Sen)</h2>
+          </div>
+          <dl class="bd-list tabular">
+            <div class="bd-row"><dt data-text="bdBilled">Billed bracket</dt><dd id="bdBilledVal" dir="ltr">2.00 kg</dd></div>
+            <div class="bd-row"><dt data-text="bdBase">Base tariff (ex-SST)</dt><dd id="bdBaseVal" dir="ltr">RM 31.25</dd></div>
+            <div id="bdFuelRow" class="bd-row" hidden><dt id="bdFuelLabel">Air fuel surcharge (0%)</dt><dd id="bdFuelVal" dir="ltr">RM 0.00</dd></div>
+            <div class="bd-row"><dt data-text="bdSst">Courier SST (6%)</dt><dd id="bdSstVal" dir="ltr">RM 1.88</dd></div>
+            <div class="bd-row bd-total"><dt data-text="bdTotal">Estimated total</dt><dd id="bdTotalVal" dir="ltr">RM 33.13</dd></div>
+          </dl>
+
+          <hr class="sep">
+
+          <h3 id="zoneTableTitle" class="sub-heading">All Zones at 2.00 kg</h3>
+          <table class="zone-table">
+            <thead>
+              <tr>
+                <th data-text="zoneColZone">Zone</th>
+                <th data-text="zoneColRoute">Coverage</th>
+                <th class="num-col" data-text="zoneColRate">Est. Rate</th>
+              </tr>
+            </thead>
+            <tbody id="zoneTableBody"></tbody>
+          </table>
+        </div>
+
+        <p id="disclaimerMain" class="disclaimer" data-text="disclaimerShort"></p>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; Tariff Guide</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
     <div class="lang-row">
@@ -47,6 +279,18 @@
       <select id="language" aria-label="Language"></select>
     </div>
     <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-sec">
+      <h3 data-text="rulesHeading">Pos Laju Rules &amp; Formula (MY)</h3>
+      <p data-text="rulesVolNote"></p>
+      <p data-text="rulesLimitNote"></p>
+    </section>
+
+    <section class="help-sec">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -72,11 +316,12 @@
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=my-poslaju-size&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=my-poslaju-size&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
   </dialog>
+
   <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 </body>
 </html>

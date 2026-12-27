@@ -1,6 +1,6 @@
 {
-  "name": "my-poslaju-size",
-  "short_name": "my-poslaju-size",
+  "name": "Pos Laju Size & Vol Calc",
+  "short_name": "Pos Laju Size",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
